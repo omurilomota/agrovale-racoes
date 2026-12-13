@@ -10,7 +10,31 @@ export type Produto = {
 
 export const CATEGORIAS = ["Rações", "Pet", "Insumos"] as const;
 
+/**
+ * Catálogo fictício no perfil de agropecuárias reais da região mapeadas na
+ * pesquisa (Agro Tupi — Tupi Paulista, wa.me público; Agro Piccinini —
+ * Junqueirópolis, categorias por animal/campo): nomes, preços e estoque são
+ * de referência para a demonstração, não de nenhuma loja real.
+ */
 export const PRODUTOS: Produto[] = [
+  {
+    id: "racao-caes-adultos",
+    nome: "Ração cães adultos carne 15 kg",
+    categoria: "Rações",
+    descricao: "Alimento completo para cães adultos, sabor carne.",
+    precoCentavos: 13990,
+    unidade: "saco 15 kg",
+    estoque: "Em estoque",
+  },
+  {
+    id: "racao-gatos-castrados",
+    nome: "Ração gatos castrados 10,5 kg",
+    categoria: "Rações",
+    descricao: "Controle de peso e saúde urinária para gatos castrados.",
+    precoCentavos: 11280,
+    unidade: "saco 10,5 kg",
+    estoque: "Em estoque",
+  },
   {
     id: "racao-frango-crescimento",
     nome: "Ração crescimento para frangos 25 kg",
@@ -30,15 +54,6 @@ export const PRODUTOS: Produto[] = [
     estoque: "Em estoque",
   },
   {
-    id: "nucleo-mineral-bovinos",
-    nome: "Núcleo mineral para bovinos 30 kg",
-    categoria: "Rações",
-    descricao: "Mistura mineral para correção da dieta do rebanho.",
-    precoCentavos: 7640,
-    unidade: "saco 30 kg",
-    estoque: "Últimas unidades",
-  },
-  {
     id: "racao-suinos-engorda",
     nome: "Ração suínos engorda 25 kg",
     categoria: "Rações",
@@ -48,21 +63,12 @@ export const PRODUTOS: Produto[] = [
     estoque: "Em estoque",
   },
   {
-    id: "racao-caes-adultos",
-    nome: "Ração cães adultos carne 15 kg",
-    categoria: "Pet",
-    descricao: "Alimento completo para cães adultos, sabor carne.",
-    precoCentavos: 13990,
-    unidade: "saco 15 kg",
-    estoque: "Em estoque",
-  },
-  {
-    id: "racao-gatos-castrados",
-    nome: "Ração gatos castrados 10,5 kg",
-    categoria: "Pet",
-    descricao: "Controle de peso e saúde urinária para gatos castrados.",
-    precoCentavos: 11280,
-    unidade: "saco 10,5 kg",
+    id: "mistura-passaros",
+    nome: "Mistura para pássaros 5 kg",
+    categoria: "Rações",
+    descricao: "Sementes selecionadas para pássaros de gaiola e viveiro.",
+    precoCentavos: 3490,
+    unidade: "saco 5 kg",
     estoque: "Em estoque",
   },
   {
@@ -75,12 +81,57 @@ export const PRODUTOS: Produto[] = [
     estoque: "Em estoque",
   },
   {
+    id: "caminha-pet",
+    nome: "Caminha pet nº 3",
+    categoria: "Pet",
+    descricao: "Cama lavável para cães de porte médio.",
+    precoCentavos: 8990,
+    unidade: "unidade",
+    estoque: "Em estoque",
+  },
+  {
+    id: "antipulgas-caes",
+    nome: "Antipulgas para cães (pipeta)",
+    categoria: "Pet",
+    descricao: "Proteção mensal contra pulgas. Consulte porte e peso ao pedir.",
+    precoCentavos: 4590,
+    unidade: "unidade",
+    estoque: "Em estoque",
+  },
+  {
     id: "sal-mineral",
     nome: "Sal mineral bovinos 25 kg",
     categoria: "Insumos",
     descricao: "Suplementação mineral de rotina para o cocho.",
     precoCentavos: 3890,
     unidade: "saco 25 kg",
+    estoque: "Em estoque",
+  },
+  {
+    id: "nucleo-mineral-bovinos",
+    nome: "Núcleo mineral para bovinos 30 kg",
+    categoria: "Insumos",
+    descricao: "Mistura mineral para correção da dieta do rebanho.",
+    precoCentavos: 7640,
+    unidade: "saco 30 kg",
+    estoque: "Últimas unidades",
+  },
+  {
+    id: "adubo-organico",
+    nome: "Adubo orgânico composto 20 kg",
+    categoria: "Insumos",
+    descricao: "Para horta, pomar e jardim. Consulte disponibilidade de entrega.",
+    precoCentavos: 4290,
+    unidade: "saco 20 kg",
+    estoque: "Em estoque",
+  },
+  {
+    id: "substrato-mudas",
+    nome: "Substrato para mudas 5 kg",
+    categoria: "Insumos",
+    descricao: "Para mudas e jardinagem em vasos e canteiros.",
+    precoCentavos: 1990,
+    unidade: "saco 5 kg",
     estoque: "Em estoque",
   },
   {
@@ -110,21 +161,12 @@ export const PRODUTOS: Produto[] = [
     unidade: "par",
     estoque: "Em estoque",
   },
-  {
-    id: "mistura-mineral-avess",
-    nome: "Mistura mineral para aves 10 kg",
-    categoria: "Insumos",
-    descricao: "Complemento mineral para criação de galinhas poedeiras.",
-    precoCentavos: 3290,
-    unidade: "saco 10 kg",
-    estoque: "Em estoque",
-  },
 ];
 
 export const LOJA = {
   nome: "AgroVale Rações",
-  subtitulo: "Ração, pet e insumos",
-  endereco: "Rodovia SP-294, km 512 — Distrito Industrial, Junqueirópolis/SP",
+  subtitulo: "Rações, pet e campo",
+  endereco: "Rua das Palmeiras, 515 — Centro, Tupi Paulista/SP",
   horario: "Segunda a sexta · 7h30 às 18h · Sábado · 7h30 às 12h",
   whatsapp: "5518999990152",
   whatsappExibido: "(18) 99999-0152",
