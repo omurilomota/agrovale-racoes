@@ -1,0 +1,338 @@
+import { useEffect, useMemo, useState } from "react";
+import { CATEGORIAS, LOJA, PRODUTOS, type Produto } from "@/data/catalogo";
+import {
+  adicionar,
+  ajustar,
+  formatarBRL,
+  montarMensagemOrcamento,
+  totalCentavos,
+  totalUnidades,
+  type LinhaOrcamento,
+} from "@/lib/orcamento";
+
+const CHAVE_ITENS = "agrovale-itens";
+const CHAVE_PEDIDOS = "agrovale-pedidos";
+
+type Pedido = {
+  numero: number;
+  itens: { nome: string; quantidade: number; unidade: string }[];
+  totalCentavos: number;
+  status: "Novo" | "Separando" | "Pronto para retirada";
+  criadoEm: string;
+};
+
+const CORES: Record<string, string> = {
+  "Rações": "#33513a",
+  Pet: "#a8642c",
+  Insumos: "#5b6b3a",
+};
+
+function carregar<T>(chave: string, padrao: T): T {
+  try {
+    const bruto = localStorage.getItem(chave);
+    if (bruto) return JSON.parse(bruto) as T;
+  } catch {
+    /* ignora */
+  }
+  return padrao;
+}
+
+function iniciais(nome: string): string {
+  const partes = nome.split(/\s+/).filter(Boolean);
+  return ((partes[0]?.[0] ?? "?") + (partes[1]?.[0] ?? "")).toUpperCase();
+}
+
+export default function App() {
+  const [itens, setItens] = useState<LinhaOrcamento[]>(() => carregar(CHAVE_ITENS, []));
+  const [pedidos, setPedidos] = useState<Pedido[]>(() => carregar(CHAVE_PEDIDOS, []));
+  const [categoria, setCategoria] = useState<string>("Todas");
+  const [busca, setBusca] = useState("");
+  const [orcamentoAberto, setOrcamentoAberto] = useState(false);
+  const [painelAberto, setPainelAberto] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAVE_ITENS, JSON.stringify(itens));
+    } catch {
+      /* ignora */
+    }
+  }, [itens]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
+    } catch {
+      /* ignora */
+    }
+  }, [pedidos]);
+
+  const porId = useMemo(() => new Map(PRODUTOS.map((p) => [p.id, p])), []);
+  const precoDe = (id: string) => porId.get(id)?.precoCentavos ?? 0;
+  const quantidade = totalUnidades(itens);
+  const total = totalCentavos(itens, precoDe);
+
+  const linhas = itens
+    .map((l) => {
+      const prod = porId.get(l.id);
+      return prod
+        ? { nome: prod.nome, unidade: prod.unidade, quantidade: l.quantidade, precoCentavos: prod.precoCentavos }
+        : null;
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
+
+  const mensagem = montarMensagemOrcamento(linhas);
+  const linkWhatsApp = `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+
+  function registrarPedido() {
+    if (linhas.length === 0) return;
+    const numero = pedidos.length > 0 ? Math.max(...pedidos.map((p) => p.numero)) + 1 : 231;
+    setPedidos((atual) => [
+      {
+        numero,
+        itens: linhas.map((l) => ({ nome: l.nome, quantidade: l.quantidade, unidade: l.unidade })),
+        totalCentavos: total,
+        status: "Novo",
+        criadoEm: new Date().toISOString(),
+      },
+      ...atual,
+    ]);
+  }
+
+  const termo = busca.trim().toLowerCase();
+  const visiveis = PRODUTOS.filter(
+    (p) =>
+      (categoria === "Todas" || p.categoria === categoria) &&
+      (!termo || `${p.nome} ${p.descricao}`.toLowerCase().includes(termo)),
+  );
+
+  const qtdDe = (id: string) => itens.find((l) => l.id === id)?.quantidade ?? 0;
+
+  return (
+    <div className="shell">
+      <header className="topo">
+        <div className="container topo-inner">
+          <a className="marca" href="#inicio" aria-label={`${LOJA.nome}, início`}>
+            <span className="marca-sigla" aria-hidden="true">AV</span>
+            <span>
+              <strong>{LOJA.nome}</strong>
+              <small>{LOJA.subtitulo}</small>
+            </span>
+          </a>
+          <span className="selo-demo">Demonstração</span>
+          <button type="button" className="botao-orc" onClick={() => setOrcamentoAberto(true)} aria-label={`Abrir orçamento, ${quantidade} itens`}>
+            Orçamento
+            {quantidade > 0 ? <span className="orc-contagem">{quantidade}</span> : null}
+          </button>
+        </div>
+      </header>
+
+      <main id="inicio">
+        <section className="hero">
+          <div className="container">
+            <p className="hero-local">{LOJA.endereco}</p>
+            <h1>Ração e insumo no <em>preço do balcão</em>, pedido em 2 toques.</h1>
+            <p className="hero-sub">
+              Monte sua lista de sacos e produtos, toque em enviar e receba a confirmação no WhatsApp —
+              sem cadastro e sem precisar vir até a loja para perguntar preço.
+            </p>
+            <div className="busca-linha">
+              <label className="sr-only" htmlFor="busca">Buscar produto</label>
+              <input
+                id="busca"
+                type="search"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar ração, sal mineral, tela…"
+              />
+              <a className="hero-tel" href={`tel:+55${LOJA.whatsapp.slice(2)}`}>
+                {LOJA.whatsappExibido}
+              </a>
+            </div>
+            <p className="hero-horario">{LOJA.horario}</p>
+          </div>
+        </section>
+
+        <div className="container">
+          <div className="chips" role="group" aria-label="Filtrar por categoria">
+            {["Todas", ...CATEGORIAS].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`chip${categoria === cat ? " ativo" : ""}`}
+                aria-pressed={categoria === cat}
+                onClick={() => setCategoria(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {visiveis.length === 0 ? (
+            <p className="vazio">Nenhum produto encontrado para essa busca. Pede no WhatsApp que a gente confere o estoque.</p>
+          ) : (
+            <div className="grade-produtos">
+              {visiveis.map((prod: Produto) => {
+                const qtd = qtdDe(prod.id);
+                return (
+                  <article key={prod.id} className="produto-card">
+                    <div className="produto-marca" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
+                      {iniciais(prod.nome)}
+                    </div>
+                    <div className="produto-corpo">
+                      <div className="produto-topo">
+                        <h2>{prod.nome}</h2>
+                        <span className={`estoque${prod.estoque === "Sob encomenda" ? " encomenda" : ""}`}>{prod.estoque}</span>
+                      </div>
+                      <p>{prod.descricao}</p>
+                      <div className="produto-rodape">
+                        <strong>{formatarBRL(prod.precoCentavos)}</strong>
+                        <small>por {prod.unidade}</small>
+                      </div>
+                      <div className="produto-acoes">
+                        {qtd === 0 ? (
+                          <button type="button" className="botao-add" onClick={() => setItens((c) => adicionar(c, prod.id))} aria-label={`Adicionar ${prod.nome} à lista`}>
+                            Adicionar à lista
+                          </button>
+                        ) : (
+                          <div className="stepper" role="group" aria-label={`Quantidade de ${prod.nome}`}>
+                            <button type="button" onClick={() => setItens((c) => ajustar(c, prod.id, -1))} aria-label={`Tirar um de ${prod.nome}`}>−</button>
+                            <span>{qtd}</span>
+                            <button type="button" onClick={() => setItens((c) => adicionar(c, prod.id))} aria-label={`Adicionar outro ${prod.nome}`}>+</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <footer className="rodape">
+          <div className="container rodape-inner">
+            <div>
+              <strong>{LOJA.nome}</strong>
+              <p>{LOJA.endereco}</p>
+              <p>{LOJA.horario}</p>
+            </div>
+            <div>
+              <p>
+                <a href={`https://wa.me/${LOJA.whatsapp}`} target="_blank" rel="noreferrer">{LOJA.whatsappExibido}</a>
+              </p>
+              <button type="button" className="link-dono" onClick={() => setPainelAberto(true)}>
+                Área do dono (demonstração)
+              </button>
+            </div>
+          </div>
+          <p className="rodape-aviso">
+            Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
+          </p>
+        </footer>
+        {quantidade > 0 ? <div className="espaco-barra" /> : null}
+      </main>
+
+      {quantidade > 0 && !orcamentoAberto ? (
+        <div className="barra-fixa">
+          <div className="container barra-inner">
+            <span aria-live="polite">{quantidade} {quantidade === 1 ? "item" : "itens"} · {formatarBRL(total)}</span>
+            <div className="barra-acoes">
+              <button type="button" className="botao-secundario" onClick={() => setOrcamentoAberto(true)}>Ver lista</button>
+              <a className="botao-whats" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
+                Enviar orçamento
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {orcamentoAberto ? (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Seu orçamento">
+          <div className="painel-lateral">
+            <div className="painel-cabeca">
+              <h2>Seu orçamento</h2>
+              <button type="button" className="botao-fechar" onClick={() => setOrcamentoAberto(false)} aria-label="Fechar orçamento">×</button>
+            </div>
+            {linhas.length === 0 ? (
+              <p className="vazio">Sua lista está vazia. Adicione produtos do catálogo.</p>
+            ) : (
+              <>
+                <ul className="orc-lista">
+                  {itens.map((linha) => {
+                    const prod = porId.get(linha.id);
+                    if (!prod) return null;
+                    return (
+                      <li key={linha.id}>
+                        <div>
+                          <strong>{prod.nome}</strong>
+                          <small>{formatarBRL(prod.precoCentavos)} / {prod.unidade}</small>
+                        </div>
+                        <div className="stepper">
+                          <button type="button" onClick={() => setItens((c) => ajustar(c, linha.id, -1))} aria-label={`Tirar um de ${prod.nome}`}>−</button>
+                          <span>{linha.quantidade}</span>
+                          <button type="button" onClick={() => setItens((c) => adicionar(c, linha.id))} aria-label={`Adicionar outro ${prod.nome}`}>+</button>
+                        </div>
+                        <strong>{formatarBRL(prod.precoCentavos * linha.quantidade)}</strong>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="orc-total">Total estimado: <strong>{formatarBRL(total)}</strong></p>
+                <p className="painel-nota">Valores de referência desta demonstração. Ao enviar, a loja confirma disponibilidade e condições reais.</p>
+                <a className="botao-whats botao-cheio" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
+                  Enviar pelo WhatsApp
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {painelAberto ? (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Painel do dono">
+          <div className="painel-lateral painel-largo">
+            <div className="painel-cabeca">
+              <h2>Orçamentos recebidos</h2>
+              <button type="button" className="botao-fechar" onClick={() => setPainelAberto(false)} aria-label="Fechar painel">×</button>
+            </div>
+            <p className="painel-nota">Demonstração — pedidos salvos só neste navegador, para você avaliar o fluxo do balcão.</p>
+            {pedidos.length === 0 ? (
+              <p className="vazio">Nenhum orçamento ainda. Envie um pela loja para vê-lo aparecer aqui.</p>
+            ) : (
+              <ul className="pedidos-lista">
+                {pedidos.map((pedido) => (
+                  <li key={pedido.numero}>
+                    <div className="pedido-topo">
+                      <strong>Orçamento #{pedido.numero}</strong>
+                      <span>{formatarBRL(pedido.totalCentavos)}</span>
+                    </div>
+                    <p>{pedido.itens.map((i) => `${i.quantidade}x ${i.nome}`).join(" · ")}</p>
+                    <label>
+                      Status
+                      <select
+                        value={pedido.status}
+                        onChange={(e) =>
+                          setPedidos((atual) =>
+                            atual.map((p) => (p.numero === pedido.numero ? { ...p, status: e.target.value as Pedido["status"] } : p)),
+                          )
+                        }
+                        aria-label={`Status do orçamento ${pedido.numero}`}
+                      >
+                        <option>Novo</option>
+                        <option>Separando</option>
+                        <option>Pronto para retirada</option>
+                      </select>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button type="button" className="botao-secundario escuro" onClick={() => { setPedidos([]); setItens([]); }}>
+              Limpar dados da demonstração
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
