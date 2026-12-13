@@ -149,6 +149,11 @@ export default function App() {
               </a>
             </div>
             <p className="hero-horario">{LOJA.horario}</p>
+            <ol className="como-funciona" aria-label="Como funciona">
+              <li><strong>1. Busque</strong> no catálogo</li>
+              <li><strong>2. Adicione</strong> à lista</li>
+              <li><strong>3. Envie</strong> o orçamento</li>
+            </ol>
           </div>
         </section>
 
@@ -278,6 +283,7 @@ export default function App() {
                   })}
                 </ul>
                 <p className="orc-total">Total estimado: <strong>{formatarBRL(total)}</strong></p>
+                <p className="painel-nota">Retirada no balcão ou entrega a combinar. Pagamento na retirada (demonstração).</p>
                 <p className="painel-nota">Valores de referência desta demonstração. Ao enviar, a loja confirma disponibilidade e condições reais.</p>
                 <a className="botao-whats botao-cheio" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
                   Enviar pelo WhatsApp
