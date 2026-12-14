@@ -37,23 +37,6 @@ function carregar<T>(chave: string, padrao: T): T {
   return padrao;
 }
 
-function iniciais(nome: string): string {
-  const partes = nome.split(/\s+/).filter(Boolean);
-  return ((partes[0]?.[0] ?? "?") + (partes[1]?.[0] ?? "")).toUpperCase();
-}
-
-function PawIcon({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-      <ellipse cx="5" cy="11" rx="2" ry="2.8" transform="rotate(-18 5 11)" />
-      <ellipse cx="9.5" cy="7.5" rx="2.1" ry="3" transform="rotate(-6 9.5 7.5)" />
-      <ellipse cx="14.5" cy="7.5" rx="2.1" ry="3" transform="rotate(6 14.5 7.5)" />
-      <ellipse cx="19" cy="11" rx="2" ry="2.8" transform="rotate(18 19 11)" />
-      <ellipse cx="12" cy="16.5" rx="5.2" ry="4.2" />
-    </svg>
-  );
-}
-
 export default function App() {
   const [itens, setItens] = useState<LinhaOrcamento[]>(() => carregar(CHAVE_ITENS, []));
   const [pedidos, setPedidos] = useState<Pedido[]>(() => carregar(CHAVE_PEDIDOS, []));
@@ -61,8 +44,6 @@ export default function App() {
   const [busca, setBusca] = useState("");
   const [orcamentoAberto, setOrcamentoAberto] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
-  const [publico, setPublico] = useState("Todos");
-  const [selecionado, setSelecionado] = useState<Produto | null>(null);
 
   useEffect(() => {
     try {
@@ -112,22 +93,16 @@ export default function App() {
     ]);
   }
 
-  const publicoDe = (p: Produto): string => {
-    const t = `${p.id} ${p.nome}`.toLowerCase();
-    if (/caes|cachorro|sache|caminha|antipulgas/.test(t)) return "Cães";
-    if (/gatos|gato/.test(t)) return "Gatos";
-    if (/frango|passaros|aves/.test(t)) return "Aves";
-    if (/vacas|bovinos|sal-mineral|nucleo/.test(t)) return "Bovinos";
-    if (/suinos/.test(t)) return "Suínos";
-    return "Campo";
+  const rotuloDe = (cat: string) => (cat === "Insumos" ? "Campo" : cat);
+  const irParaCatalogo = (cat: string) => {
+    setCategoria(cat);
+    document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
   };
-  const PUBLICOS = ["Todos", "Cães", "Gatos", "Aves", "Bovinos", "Suínos", "Campo"];
 
   const termo = busca.trim().toLowerCase();
   const visiveis = PRODUTOS.filter(
     (p) =>
       (categoria === "Todas" || p.categoria === categoria) &&
-      (publico === "Todos" || publicoDe(p) === publico) &&
       (!termo || `${p.nome} ${p.descricao}`.toLowerCase().includes(termo)),
   );
 
@@ -154,73 +129,66 @@ export default function App() {
 
       <main id="inicio">
         <section className="hero">
-          <div className="container">
-            <p className="hero-local">{LOJA.endereco}</p>
-            <h1>Ração e insumo no <em>preço do balcão</em>, pedido em 2 toques.</h1>
-            <p className="hero-sub">
-              Monte sua lista de sacos e produtos, toque em enviar e receba a confirmação no WhatsApp —
-              sem cadastro e sem precisar vir até a loja para perguntar preço.
-            </p>
-            <div className="busca-linha">
-              <label className="sr-only" htmlFor="busca">Buscar produto</label>
-              <input
-                id="busca"
-                type="search"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar ração, sal mineral, tela…"
-              />
-              <a className="hero-tel" href={`tel:+55${LOJA.whatsapp.slice(2)}`}>
-                {LOJA.whatsappExibido}
-              </a>
+          <div className="container hero-grid">
+            <div>
+              <p className="hero-local">{LOJA.endereco}</p>
+              <h1>Rações, pet e insumos.<br />Preço de balcão, pedido em 2 toques.</h1>
+              <p className="hero-sub">
+                Monte sua lista no catálogo, envie pelo WhatsApp e retire na loja —
+                sem cadastro e sem precisar ligar para perguntar preço.
+              </p>
+              <div className="hero-acoes">
+                <a className="botao-add hero-cta" href="#catalogo">Ver o catálogo</a>
+                <a
+                  className="hero-parceria"
+                  href={`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent("Olá! Quero falar sobre compra de insumos e parceria.")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Falar sobre parceria
+                </a>
+              </div>
+              <p className="hero-horario">{LOJA.horario} · {LOJA.whatsappExibido}</p>
             </div>
-            <p className="hero-horario">{LOJA.horario}</p>
-            <ol className="como-funciona" aria-label="Como funciona">
-              <li><strong>1. Busque</strong> no catálogo</li>
-              <li><strong>2. Adicione</strong> à lista</li>
-              <li><strong>3. Envie</strong> o orçamento</li>
-            </ol>
-            <div className="hero-midia">
-              <span className="paw-trilha" aria-hidden="true">
-                <PawIcon style={{ top: "7%", left: "3%", width: 26, opacity: 0.35, transform: "rotate(-14deg)" }} />
-                <PawIcon style={{ top: "16%", left: "6%", width: 22, opacity: 0.28, transform: "rotate(10deg)" }} />
-                <PawIcon style={{ top: "10%", right: "4%", width: 24, opacity: 0.3, transform: "rotate(16deg)" }} />
-                <PawIcon style={{ bottom: "18%", left: "4%", width: 20, opacity: 0.22, transform: "rotate(-8deg)" }} />
-              </span>
-              <img className="hero-foto-main" src="/images/dog1.webp" alt="Cachorro de estimação — foto ilustrativa" />
-              <img className="hero-foto-menor" src="/images/cavalos.jpg" alt="Cavalos em estábulo — foto ilustrativa" />
-              <span className="hero-selo">Ração · Pet · Campo</span>
-            </div>
+            <img className="hero-foto" src="/images/hero-agro.jpg" alt="Corredor de loja agropecuária com produtos em prateleiras — foto ilustrativa" />
           </div>
         </section>
 
-        <section className="beneficios" aria-label="Vantagens da loja">
-          <div className="container beneficios-grid">
-            <div className="beneficio">
-              <PawIcon />
-              <div>
-                <strong>Preço de balcão, sem precisar ligar</strong>
-                <p>Você vê o valor no catálogo e já manda a lista pronta.</p>
-              </div>
-            </div>
-            <div className="beneficio">
-              <PawIcon />
-              <div>
-                <strong>Estoque confirmado no WhatsApp</strong>
-                <p>A loja responde com disponibilidade real antes de você sair de casa.</p>
-              </div>
-            </div>
-            <div className="beneficio">
-              <PawIcon />
-              <div>
-                <strong>Retirada no balcão em minutos</strong>
-                <p>Pedido separado pelo nome, sem fila esperando atendimento.</p>
-              </div>
-            </div>
+        <section className="setores" aria-label="Setores da loja">
+          <div className="container setores-grid">
+            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Rações")}>
+              <strong>Rações</strong>
+              <span>Cães, gatos, aves, suínos e bovinos. Sacos de 5 kg a 40 kg, linhas premium sob consulta.</span>
+              <em>Ver produtos →</em>
+            </button>
+            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Pet")}>
+              <strong>Pet</strong>
+              <span>Alimento úmido, antipulgas, cama e acessórios para cães e gatos.</span>
+              <em>Ver produtos →</em>
+            </button>
+            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Insumos")}>
+              <strong>Campo</strong>
+              <span>Sal mineral, núcleo, milho para ração, adubo, tela e material de trabalho.</span>
+              <em>Ver produtos →</em>
+            </button>
           </div>
         </section>
 
-        <div className="container">
+        <div className="container" id="catalogo">
+          <div className="catalogo-cabeca">
+            <h2>Catálogo</h2>
+            <p>Preços de referência da demonstração. Confirmamos estoque e condições no WhatsApp.</p>
+          </div>
+          <div className="busca-linha">
+            <label className="sr-only" htmlFor="busca">Buscar produto</label>
+            <input
+              id="busca"
+              type="search"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar ração, sal mineral, tela…"
+            />
+          </div>
           <div className="chips" role="group" aria-label="Filtrar por categoria">
             {["Todas", ...CATEGORIAS].map((cat) => (
               <button
@@ -230,22 +198,7 @@ export default function App() {
                 aria-pressed={categoria === cat}
                 onClick={() => setCategoria(cat)}
               >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="chips publico-chips" role="group" aria-label="Filtrar por animal ou uso">
-            <span className="chips-rotulo">Para quem:</span>
-            {PUBLICOS.map((pub) => (
-              <button
-                key={pub}
-                type="button"
-                className={`chip${publico === pub ? " ativo" : ""}`}
-                aria-pressed={publico === pub}
-                onClick={() => setPublico(pub)}
-              >
-                {pub}
+                {rotuloDe(cat)}
               </button>
             ))}
           </div>
@@ -258,13 +211,9 @@ export default function App() {
                 const qtd = qtdDe(prod.id);
                 return (
                   <article key={prod.id} className="produto-card">
-                    {prod.imagem ? (
-                      <img className="produto-foto" src={prod.imagem} alt={`Foto ilustrativa de ${prod.nome}`} loading="lazy" />
-                    ) : (
-                      <div className="produto-marca" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
-                        {iniciais(prod.nome)}
+                      <div className="produto-faixa" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
+                        {rotuloDe(prod.categoria)}
                       </div>
-                    )}
                     <div className="produto-corpo">
                       <div className="produto-topo">
                         <h2>{prod.nome}</h2>
@@ -276,9 +225,6 @@ export default function App() {
                         <small>por {prod.unidade}</small>
                       </div>
                       <div className="produto-acoes">
-                        <button type="button" className="botao-detalhe" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
-                          Ver detalhes
-                        </button>
                         {qtd === 0 ? (
                           <button type="button" className="botao-add" onClick={() => setItens((c) => adicionar(c, prod.id))} aria-label={`Adicionar ${prod.nome} à lista`}>
                             Adicionar à lista
@@ -299,36 +245,7 @@ export default function App() {
           )}
         </div>
 
-        <section className="visite" aria-label="Visite a loja">
-          <div className="container">
-            <h2>Visite a loja</h2>
-            <div className="visite-grid">
-              <div className="visite-card">
-                <strong>Endereço</strong>
-                <p>{LOJA.endereco}</p>
-                <a href="https://maps.google.com/?q=Rua+das+Palmeiras+640+Luc%C3%A9lia+SP" target="_blank" rel="noreferrer">Abrir no mapa</a>
-              </div>
-              <div className="visite-card">
-                <strong>Horários</strong>
-                <p>{LOJA.horario}</p>
-              </div>
-              <div className="visite-card">
-                <strong>Pedir agora</strong>
-                <p>
-                  <a href={`tel:+55${LOJA.whatsapp.slice(2)}`}>{LOJA.whatsappExibido}</a>
-                </p>
-                <p>WhatsApp para orçamentos e disponibilidade.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <footer className="rodape">
-          <div className="paw-strip" aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => (
-              <PawIcon key={i} className={i % 2 ? "paw-strip-item inclinada" : "paw-strip-item"} />
-            ))}
-          </div>
           <div className="container rodape-inner">
             <div>
               <strong>{LOJA.nome}</strong>
@@ -346,7 +263,7 @@ export default function App() {
           </div>
           <p className="rodape-aviso">
             Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
-            Fotos ilustrativas: acervo de demonstrações e Wikimedia Commons (CC BY-SA 4.0, cavalos).
+            Foto ilustrativa: corredor de loja agropecuária.
           </p>
           <p className="rodape-credito">
             <a href="https://wa.me/5518998133524" target="_blank" rel="noreferrer" aria-label="Falar com Murilo Mota no WhatsApp">
@@ -410,40 +327,6 @@ export default function App() {
                 </a>
               </>
             )}
-          </div>
-        </div>
-      ) : null}
-
-      {selecionado ? (
-        <div className="overlay overlay-centro" role="dialog" aria-modal="true" aria-label={`Detalhes de ${selecionado.nome}`}>
-          <div className="detalhe-card">
-            <div className="painel-cabeca">
-              <h2>{selecionado.nome}</h2>
-              <button type="button" className="botao-fechar" onClick={() => setSelecionado(null)} aria-label="Fechar detalhes">×</button>
-            </div>
-            {selecionado.imagem ? (
-              <img className="detalhe-foto" src={selecionado.imagem} alt={`Foto ilustrativa de ${selecionado.nome}`} />
-            ) : (
-              <div className="produto-marca detalhe-marca" style={{ background: CORES[selecionado.categoria] }} aria-hidden="true">
-                {iniciais(selecionado.nome)}
-              </div>
-            )}
-            <p className="detalhe-descricao">{selecionado.descricao}</p>
-            <p className="detalhe-preco">
-              <strong>{formatarBRL(selecionado.precoCentavos)}</strong> por {selecionado.unidade} · {selecionado.estoque} · {selecionado.categoria}
-            </p>
-            <p className="painel-nota">Preço de referência desta demonstração — confirme disponibilidade e condições no WhatsApp.</p>
-            <button
-              type="button"
-              className="botao-whats botao-cheio"
-              onClick={() => {
-                setItens((c) => adicionar(c, selecionado.id));
-                setSelecionado(null);
-                setOrcamentoAberto(true);
-              }}
-            >
-              Adicionar à lista
-            </button>
           </div>
         </div>
       ) : null}
