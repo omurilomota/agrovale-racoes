@@ -21,12 +21,6 @@ type Pedido = {
   criadoEm: string;
 };
 
-const CORES: Record<string, string> = {
-  "Rações": "#33513a",
-  Pet: "#a8642c",
-  Insumos: "#5b6b3a",
-};
-
 function carregar<T>(chave: string, padrao: T): T {
   try {
     const bruto = localStorage.getItem(chave);
@@ -44,6 +38,7 @@ export default function App() {
   const [busca, setBusca] = useState("");
   const [orcamentoAberto, setOrcamentoAberto] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
+  const [selecionado, setSelecionado] = useState<Produto | null>(null);
 
   useEffect(() => {
     try {
@@ -211,18 +206,21 @@ export default function App() {
                 const qtd = qtdDe(prod.id);
                 return (
                   <article key={prod.id} className="produto-card">
-                      <div className="produto-faixa" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
-                        {rotuloDe(prod.categoria)}
-                      </div>
+                      <button type="button" className="produto-foto-btn" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
+                        <img src={prod.imagem} alt={`Foto ilustrativa de ${prod.nome}`} loading="lazy" />
+                      </button>
                     <div className="produto-corpo">
                       <div className="produto-topo">
-                        <h2>{prod.nome}</h2>
-                        <span className={`estoque${prod.estoque === "Sob encomenda" ? " encomenda" : ""}`}>{prod.estoque}</span>
+                        <h2>
+                          <button type="button" className="produto-nome-btn" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
+                            {prod.nome}
+                          </button>
+                        </h2>
                       </div>
-                      <p>{prod.descricao}</p>
                       <div className="produto-rodape">
                         <strong>{formatarBRL(prod.precoCentavos)}</strong>
                         <small>por {prod.unidade}</small>
+                        <span className={`produto-estoque${prod.estoque === "Sob encomenda" ? " encomenda" : ""}`}>{prod.estoque}</span>
                       </div>
                       <div className="produto-acoes">
                         {qtd === 0 ? (
@@ -263,7 +261,7 @@ export default function App() {
           </div>
           <p className="rodape-aviso">
             Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
-            Foto ilustrativa: corredor de loja agropecuária.
+            Fotos ilustrativas de bancos públicos (Openverse/Wikimedia Commons) — a loja real usaria fotos dos seus produtos.
           </p>
           <p className="rodape-credito">
             <a href="https://wa.me/5518998133524" target="_blank" rel="noreferrer" aria-label="Falar com Murilo Mota no WhatsApp">
@@ -327,6 +325,37 @@ export default function App() {
                 </a>
               </>
             )}
+          </div>
+        </div>
+      ) : null}
+
+      {selecionado ? (
+        <div className="overlay overlay-centro" role="dialog" aria-modal="true" aria-label={`Detalhes de ${selecionado.nome}`}>
+          <div className="detalhe-card">
+            <img className="detalhe-foto" src={selecionado.imagem} alt={`Foto ilustrativa de ${selecionado.nome}`} />
+            <div className="detalhe-corpo">
+              <div className="painel-cabeca">
+                <h2>{selecionado.nome}</h2>
+                <button type="button" className="botao-fechar" onClick={() => setSelecionado(null)} aria-label="Fechar detalhes">×</button>
+              </div>
+              <p className="detalhe-meta">{rotuloDe(selecionado.categoria)} · {selecionado.estoque}</p>
+              <p className="detalhe-descricao">{selecionado.descricao}</p>
+              <p className="detalhe-preco">
+                <strong>{formatarBRL(selecionado.precoCentavos)}</strong> por {selecionado.unidade}
+              </p>
+              <p className="painel-nota">Preço de referência desta demonstração — estoque e condições confirmados no WhatsApp.</p>
+              <button
+                type="button"
+                className="botao-whats botao-cheio"
+                onClick={() => {
+                  setItens((c) => adicionar(c, selecionado.id));
+                  setSelecionado(null);
+                  setOrcamentoAberto(true);
+                }}
+              >
+                Adicionar à lista
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
