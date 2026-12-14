@@ -127,23 +127,8 @@ export default function App() {
           <div className="container hero-grid">
             <div>
               <p className="hero-local">{LOJA.endereco}</p>
-              <h1>Rações, pet e insumos.<br />Preço de balcão, pedido em 2 toques.</h1>
-              <p className="hero-sub">
-                Monte sua lista no catálogo, envie pelo WhatsApp e retire na loja —
-                sem cadastro e sem precisar ligar para perguntar preço.
-              </p>
-              <div className="hero-acoes">
-                <a className="botao-add hero-cta" href="#catalogo">Ver o catálogo</a>
-                <a
-                  className="hero-parceria"
-                  href={`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent("Olá! Quero falar sobre compra de insumos e parceria.")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Falar sobre parceria
-                </a>
-              </div>
-              <p className="hero-horario">{LOJA.horario} · {LOJA.whatsappExibido}</p>
+              <h1>Rações, pet e insumos.</h1>
+              <p className="hero-horario">{LOJA.horario}</p>
             </div>
             <img className="hero-foto" src="/images/hero-agro.jpg" alt="Corredor de loja agropecuária com produtos em prateleiras — foto ilustrativa" />
           </div>
@@ -153,18 +138,12 @@ export default function App() {
           <div className="container setores-grid">
             <button type="button" className="setor-card" onClick={() => irParaCatalogo("Rações")}>
               <strong>Rações</strong>
-              <span>Cães, gatos, aves, suínos e bovinos. Sacos de 5 kg a 40 kg, linhas premium sob consulta.</span>
-              <em>Ver produtos →</em>
             </button>
             <button type="button" className="setor-card" onClick={() => irParaCatalogo("Pet")}>
               <strong>Pet</strong>
-              <span>Alimento úmido, antipulgas, cama e acessórios para cães e gatos.</span>
-              <em>Ver produtos →</em>
             </button>
             <button type="button" className="setor-card" onClick={() => irParaCatalogo("Insumos")}>
               <strong>Campo</strong>
-              <span>Sal mineral, núcleo, milho para ração, adubo, tela e material de trabalho.</span>
-              <em>Ver produtos →</em>
             </button>
           </div>
         </section>
@@ -172,7 +151,6 @@ export default function App() {
         <div className="container" id="catalogo">
           <div className="catalogo-cabeca">
             <h2>Catálogo</h2>
-            <p>Preços de referência da demonstração. Confirmamos estoque e condições no WhatsApp.</p>
           </div>
           <div className="busca-linha">
             <label className="sr-only" htmlFor="busca">Buscar produto</label>
@@ -199,7 +177,7 @@ export default function App() {
           </div>
 
           {visiveis.length === 0 ? (
-            <p className="vazio">Nenhum produto encontrado para essa busca. Pede no WhatsApp que a gente confere o estoque.</p>
+            <p className="vazio">Nenhum produto encontrado para essa busca.</p>
           ) : (
             <div className="grade-produtos">
               {visiveis.map((prod: Produto) => {
@@ -318,8 +296,7 @@ export default function App() {
                   })}
                 </ul>
                 <p className="orc-total">Total estimado: <strong>{formatarBRL(total)}</strong></p>
-                <p className="painel-nota">Retirada no balcão ou entrega a combinar. Pagamento na retirada (demonstração).</p>
-                <p className="painel-nota">Valores de referência desta demonstração. Ao enviar, a loja confirma disponibilidade e condições reais.</p>
+                <p className="painel-nota">Valores de referência desta demonstração.</p>
                 <a className="botao-whats botao-cheio" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
                   Enviar pelo WhatsApp
                 </a>
@@ -343,7 +320,7 @@ export default function App() {
               <p className="detalhe-preco">
                 <strong>{formatarBRL(selecionado.precoCentavos)}</strong> por {selecionado.unidade}
               </p>
-              <p className="painel-nota">Preço de referência desta demonstração — estoque e condições confirmados no WhatsApp.</p>
+              <p className="painel-nota">Preço de referência desta demonstração.</p>
               <button
                 type="button"
                 className="botao-whats botao-cheio"
