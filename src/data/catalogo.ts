@@ -12,16 +12,19 @@ export const CATEGORIAS = ["Rações", "Pet", "Insumos"] as const;
 
 /**
  * Catálogo fictício no perfil de agropecuárias reais da região mapeadas na
- * pesquisa (Agro Tupi — Tupi Paulista, wa.me público; Agro Piccinini —
- * Junqueirópolis, categorias por animal/campo): nomes, preços e estoque são
- * de referência para a demonstração, não de nenhuma loja real.
+ * pesquisa (Agro Mais — Lucélia, rações/medicamentos/acessórios/higiene e
+ * linhas premium citadas em posts; Agro Tupi — Tupi Paulista, wa.me público;
+ * Agro Piccinini — Junqueirópolis, categorias por animal/campo): nomes,
+ * preços e estoque são de referência para a demonstração, não de nenhuma
+ * loja real. O preço atual por item da loja real não foi publicado, por isso
+ * nenhum preço aqui alega ser o preço vigente dela.
  */
 export const PRODUTOS: Produto[] = [
   {
     id: "racao-caes-adultos",
     nome: "Ração cães adultos carne 15 kg",
     categoria: "Rações",
-    descricao: "Alimento completo para cães adultos, sabor carne.",
+    descricao: "Alimento completo para cães adultos, sabor carne. Linhas premium sob consulta.",
     precoCentavos: 13990,
     unidade: "saco 15 kg",
     estoque: "Em estoque",
@@ -30,7 +33,7 @@ export const PRODUTOS: Produto[] = [
     id: "racao-gatos-castrados",
     nome: "Ração gatos castrados 10,5 kg",
     categoria: "Rações",
-    descricao: "Controle de peso e saúde urinária para gatos castrados.",
+    descricao: "Controle de peso e saúde urinária para gatos castrados. Linha premium sob consulta.",
     precoCentavos: 11280,
     unidade: "saco 10,5 kg",
     estoque: "Em estoque",
@@ -75,7 +78,7 @@ export const PRODUTOS: Produto[] = [
     id: "sache-caes",
     nome: "Sachê úmido para cães 100 g",
     categoria: "Pet",
-    descricao: "Alimento úmido complementar, vendido por unidade.",
+    descricao: "Alimento úmido complementar, vendido por unidade. Confirme disponibilidade e preço ao pedir.",
     precoCentavos: 249,
     unidade: "unidade",
     estoque: "Em estoque",
@@ -84,7 +87,7 @@ export const PRODUTOS: Produto[] = [
     id: "caminha-pet",
     nome: "Caminha pet nº 3",
     categoria: "Pet",
-    descricao: "Cama lavável para cães de porte médio.",
+    descricao: "Cama lavável para cães de porte médio. Acessório pet para casa e descanso.",
     precoCentavos: 8990,
     unidade: "unidade",
     estoque: "Em estoque",
@@ -93,7 +96,7 @@ export const PRODUTOS: Produto[] = [
     id: "antipulgas-caes",
     nome: "Antipulgas para cães (pipeta)",
     categoria: "Pet",
-    descricao: "Proteção mensal contra pulgas. Consulte porte e peso ao pedir.",
+    descricao: "Proteção mensal contra pulgas. Medicamento veterinário — consulte porte, peso e orientação ao pedir.",
     precoCentavos: 4590,
     unidade: "unidade",
     estoque: "Em estoque",
@@ -166,8 +169,8 @@ export const PRODUTOS: Produto[] = [
 export const LOJA = {
   nome: "AgroVale Rações",
   subtitulo: "Rações, pet e campo",
-  endereco: "Rua das Palmeiras, 515 — Centro, Tupi Paulista/SP",
-  horario: "Segunda a sexta · 7h30 às 18h · Sábado · 7h30 às 12h",
+  endereco: "Rua das Palmeiras, 640 — Centro, Lucélia/SP",
+  horario: "Segunda a sexta · 8h30 às 18h30 · Sábado · 8h30 às 13h30",
   whatsapp: "5518999990152",
   whatsappExibido: "(18) 99999-0152",
 };
