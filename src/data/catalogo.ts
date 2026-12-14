@@ -6,6 +6,7 @@ export type Produto = {
   precoCentavos: number;
   unidade: string;
   estoque: string;
+  imagem?: string;
 };
 
 export const CATEGORIAS = ["Rações", "Pet", "Insumos"] as const;

@@ -154,6 +154,7 @@ export default function App() {
               <li><strong>2. Adicione</strong> à lista</li>
               <li><strong>3. Envie</strong> o orçamento</li>
             </ol>
+            <img className="hero-foto" src="/images/hero-agro.jpg" alt="Interior de loja agropecuária com produtos em prateleiras — foto ilustrativa" />
           </div>
         </section>
 
@@ -180,9 +181,13 @@ export default function App() {
                 const qtd = qtdDe(prod.id);
                 return (
                   <article key={prod.id} className="produto-card">
-                    <div className="produto-marca" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
-                      {iniciais(prod.nome)}
-                    </div>
+                    {prod.imagem ? (
+                      <img className="produto-foto" src={prod.imagem} alt={`Foto ilustrativa de ${prod.nome}`} loading="lazy" />
+                    ) : (
+                      <div className="produto-marca" style={{ background: CORES[prod.categoria] }} aria-hidden="true">
+                        {iniciais(prod.nome)}
+                      </div>
+                    )}
                     <div className="produto-corpo">
                       <div className="produto-topo">
                         <h2>{prod.nome}</h2>
