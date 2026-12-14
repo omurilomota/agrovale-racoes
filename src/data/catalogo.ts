@@ -143,6 +143,7 @@ export const PRODUTOS: Produto[] = [
     nome: "Milho selecionado para ração — saca 20 kg",
     categoria: "Insumos",
     descricao: "Grãos limpos e secos para moagem na propriedade.",
+    imagem: "/images/milho.jpg",
     precoCentavos: 5490,
     unidade: "saca 20 kg",
     estoque: "Sob encomenda",

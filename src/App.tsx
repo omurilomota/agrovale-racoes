@@ -49,6 +49,8 @@ export default function App() {
   const [busca, setBusca] = useState("");
   const [orcamentoAberto, setOrcamentoAberto] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
+  const [publico, setPublico] = useState("Todos");
+  const [selecionado, setSelecionado] = useState<Produto | null>(null);
 
   useEffect(() => {
     try {
@@ -98,10 +100,22 @@ export default function App() {
     ]);
   }
 
+  const publicoDe = (p: Produto): string => {
+    const t = `${p.id} ${p.nome}`.toLowerCase();
+    if (/caes|cachorro|sache|caminha|antipulgas/.test(t)) return "Cães";
+    if (/gatos|gato/.test(t)) return "Gatos";
+    if (/frango|passaros|aves/.test(t)) return "Aves";
+    if (/vacas|bovinos|sal-mineral|nucleo/.test(t)) return "Bovinos";
+    if (/suinos/.test(t)) return "Suínos";
+    return "Campo";
+  };
+  const PUBLICOS = ["Todos", "Cães", "Gatos", "Aves", "Bovinos", "Suínos", "Campo"];
+
   const termo = busca.trim().toLowerCase();
   const visiveis = PRODUTOS.filter(
     (p) =>
       (categoria === "Todas" || p.categoria === categoria) &&
+      (publico === "Todos" || publicoDe(p) === publico) &&
       (!termo || `${p.nome} ${p.descricao}`.toLowerCase().includes(termo)),
   );
 
@@ -173,6 +187,21 @@ export default function App() {
             ))}
           </div>
 
+          <div className="chips publico-chips" role="group" aria-label="Filtrar por animal ou uso">
+            <span className="chips-rotulo">Para quem:</span>
+            {PUBLICOS.map((pub) => (
+              <button
+                key={pub}
+                type="button"
+                className={`chip${publico === pub ? " ativo" : ""}`}
+                aria-pressed={publico === pub}
+                onClick={() => setPublico(pub)}
+              >
+                {pub}
+              </button>
+            ))}
+          </div>
+
           {visiveis.length === 0 ? (
             <p className="vazio">Nenhum produto encontrado para essa busca. Pede no WhatsApp que a gente confere o estoque.</p>
           ) : (
@@ -199,6 +228,9 @@ export default function App() {
                         <small>por {prod.unidade}</small>
                       </div>
                       <div className="produto-acoes">
+                        <button type="button" className="botao-detalhe" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
+                          Ver detalhes
+                        </button>
                         {qtd === 0 ? (
                           <button type="button" className="botao-add" onClick={() => setItens((c) => adicionar(c, prod.id))} aria-label={`Adicionar ${prod.nome} à lista`}>
                             Adicionar à lista
@@ -219,6 +251,30 @@ export default function App() {
           )}
         </div>
 
+        <section className="visite" aria-label="Visite a loja">
+          <div className="container">
+            <h2>Visite a loja</h2>
+            <div className="visite-grid">
+              <div className="visite-card">
+                <strong>Endereço</strong>
+                <p>{LOJA.endereco}</p>
+                <a href="https://maps.google.com/?q=Rua+das+Palmeiras+640+Luc%C3%A9lia+SP" target="_blank" rel="noreferrer">Abrir no mapa</a>
+              </div>
+              <div className="visite-card">
+                <strong>Horários</strong>
+                <p>{LOJA.horario}</p>
+              </div>
+              <div className="visite-card">
+                <strong>Pedir agora</strong>
+                <p>
+                  <a href={`tel:+55${LOJA.whatsapp.slice(2)}`}>{LOJA.whatsappExibido}</a>
+                </p>
+                <p>WhatsApp para orçamentos e disponibilidade.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <footer className="rodape">
           <div className="container rodape-inner">
             <div>
@@ -237,6 +293,11 @@ export default function App() {
           </div>
           <p className="rodape-aviso">
             Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
+          </p>
+          <p className="rodape-credito">
+            <a href="https://wa.me/5518998133524" target="_blank" rel="noreferrer" aria-label="Falar com Murilo Mota no WhatsApp">
+              Desenvolvido por Murilo Mota · 55 (18) 99813-3524
+            </a>
           </p>
         </footer>
         {quantidade > 0 ? <div className="espaco-barra" /> : null}
@@ -295,6 +356,40 @@ export default function App() {
                 </a>
               </>
             )}
+          </div>
+        </div>
+      ) : null}
+
+      {selecionado ? (
+        <div className="overlay overlay-centro" role="dialog" aria-modal="true" aria-label={`Detalhes de ${selecionado.nome}`}>
+          <div className="detalhe-card">
+            <div className="painel-cabeca">
+              <h2>{selecionado.nome}</h2>
+              <button type="button" className="botao-fechar" onClick={() => setSelecionado(null)} aria-label="Fechar detalhes">×</button>
+            </div>
+            {selecionado.imagem ? (
+              <img className="detalhe-foto" src={selecionado.imagem} alt={`Foto ilustrativa de ${selecionado.nome}`} />
+            ) : (
+              <div className="produto-marca detalhe-marca" style={{ background: CORES[selecionado.categoria] }} aria-hidden="true">
+                {iniciais(selecionado.nome)}
+              </div>
+            )}
+            <p className="detalhe-descricao">{selecionado.descricao}</p>
+            <p className="detalhe-preco">
+              <strong>{formatarBRL(selecionado.precoCentavos)}</strong> por {selecionado.unidade} · {selecionado.estoque} · {selecionado.categoria}
+            </p>
+            <p className="painel-nota">Preço de referência desta demonstração — confirme disponibilidade e condições no WhatsApp.</p>
+            <button
+              type="button"
+              className="botao-whats botao-cheio"
+              onClick={() => {
+                setItens((c) => adicionar(c, selecionado.id));
+                setSelecionado(null);
+                setOrcamentoAberto(true);
+              }}
+            >
+              Adicionar à lista
+            </button>
           </div>
         </div>
       ) : null}
