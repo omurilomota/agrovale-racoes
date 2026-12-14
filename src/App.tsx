@@ -42,6 +42,18 @@ function iniciais(nome: string): string {
   return ((partes[0]?.[0] ?? "?") + (partes[1]?.[0] ?? "")).toUpperCase();
 }
 
+function PawIcon({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+      <ellipse cx="5" cy="11" rx="2" ry="2.8" transform="rotate(-18 5 11)" />
+      <ellipse cx="9.5" cy="7.5" rx="2.1" ry="3" transform="rotate(-6 9.5 7.5)" />
+      <ellipse cx="14.5" cy="7.5" rx="2.1" ry="3" transform="rotate(6 14.5 7.5)" />
+      <ellipse cx="19" cy="11" rx="2" ry="2.8" transform="rotate(18 19 11)" />
+      <ellipse cx="12" cy="16.5" rx="5.2" ry="4.2" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [itens, setItens] = useState<LinhaOrcamento[]>(() => carregar(CHAVE_ITENS, []));
   const [pedidos, setPedidos] = useState<Pedido[]>(() => carregar(CHAVE_PEDIDOS, []));
@@ -168,7 +180,43 @@ export default function App() {
               <li><strong>2. Adicione</strong> à lista</li>
               <li><strong>3. Envie</strong> o orçamento</li>
             </ol>
-            <img className="hero-foto" src="/images/hero-agro.jpg" alt="Interior de loja agropecuária com produtos em prateleiras — foto ilustrativa" />
+            <div className="hero-midia">
+              <span className="paw-trilha" aria-hidden="true">
+                <PawIcon style={{ top: "7%", left: "3%", width: 26, opacity: 0.35, transform: "rotate(-14deg)" }} />
+                <PawIcon style={{ top: "16%", left: "6%", width: 22, opacity: 0.28, transform: "rotate(10deg)" }} />
+                <PawIcon style={{ top: "10%", right: "4%", width: 24, opacity: 0.3, transform: "rotate(16deg)" }} />
+                <PawIcon style={{ bottom: "18%", left: "4%", width: 20, opacity: 0.22, transform: "rotate(-8deg)" }} />
+              </span>
+              <img className="hero-foto-main" src="/images/dog1.webp" alt="Cachorro de estimação — foto ilustrativa" />
+              <img className="hero-foto-menor" src="/images/cavalos.jpg" alt="Cavalos em estábulo — foto ilustrativa" />
+              <span className="hero-selo">Ração · Pet · Campo</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="beneficios" aria-label="Vantagens da loja">
+          <div className="container beneficios-grid">
+            <div className="beneficio">
+              <PawIcon />
+              <div>
+                <strong>Preço de balcão, sem precisar ligar</strong>
+                <p>Você vê o valor no catálogo e já manda a lista pronta.</p>
+              </div>
+            </div>
+            <div className="beneficio">
+              <PawIcon />
+              <div>
+                <strong>Estoque confirmado no WhatsApp</strong>
+                <p>A loja responde com disponibilidade real antes de você sair de casa.</p>
+              </div>
+            </div>
+            <div className="beneficio">
+              <PawIcon />
+              <div>
+                <strong>Retirada no balcão em minutos</strong>
+                <p>Pedido separado pelo nome, sem fila esperando atendimento.</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -276,6 +324,11 @@ export default function App() {
         </section>
 
         <footer className="rodape">
+          <div className="paw-strip" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <PawIcon key={i} className={i % 2 ? "paw-strip-item inclinada" : "paw-strip-item"} />
+            ))}
+          </div>
           <div className="container rodape-inner">
             <div>
               <strong>{LOJA.nome}</strong>
@@ -293,6 +346,7 @@ export default function App() {
           </div>
           <p className="rodape-aviso">
             Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
+            Fotos ilustrativas: acervo de demonstrações e Wikimedia Commons (CC BY-SA 4.0, cavalos).
           </p>
           <p className="rodape-credito">
             <a href="https://wa.me/5518998133524" target="_blank" rel="noreferrer" aria-label="Falar com Murilo Mota no WhatsApp">
