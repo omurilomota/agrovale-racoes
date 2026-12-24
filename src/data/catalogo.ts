@@ -12,13 +12,16 @@ export type Produto = {
 export const CATEGORIAS = ["Rações", "Pet", "Insumos"] as const;
 
 /**
- * Catálogo fictício no perfil de agropecuárias reais da região mapeadas na
- * pesquisa (Agro Mais — Lucélia, rações/medicamentos/acessórios/higiene e
- * linhas premium citadas em posts; Agro Tupi — Tupi Paulista, wa.me público;
- * Agro Piccinini — Junqueirópolis, categorias por animal/campo): nomes,
- * preços e estoque são de referência para a demonstração, não de nenhuma
- * loja real. O preço atual por item da loja real não foi publicado, por isso
- * nenhum preço aqui alega ser o preço vigente dela.
+ * Demonstração feita para o Agro Piccinini (Junqueirópolis/SP).
+ * Dados públicos da loja mapeados em dez/2026: nome fantasia, endereço
+ * (Av. Junqueira, 1015 — Centro) e telefone fixo (18) 3841-1302 constam em
+ * guias públicos (Alo Junqueirópolis, Guia Comercial de Junqueirópolis) e no
+ * CNPJ 07.432.684/0001-40 (Jorge Ailton Piccinini & Cia Ltda — comércio
+ * varejista de medicamentos veterinários, ativa desde 2005).
+ * Produtos, preços, estoque e horário são fictícios de referência, só para a
+ * loja avaliar o fluxo — ela confirma disponibilidade e condições ao receber
+ * o orçamento. Nesta demonstração o orçamento chega no WhatsApp real do
+ * desenvolvedor; com a loja, passa a chegar no número dela.
  */
 export const PRODUTOS: Produto[] = [
   {
@@ -184,10 +187,17 @@ export const PRODUTOS: Produto[] = [
 ];
 
 export const LOJA = {
-  nome: "AgroVale Rações",
-  subtitulo: "Rações, pet e campo",
-  endereco: "Rua das Palmeiras, 640 — Centro, Lucélia/SP",
-  horario: "Segunda a sexta · 8h30 às 18h30 · Sábado · 8h30 às 13h30",
-  whatsapp: "5518999990152",
-  whatsappExibido: "(18) 99999-0152",
+  nome: "Agro Piccinini",
+  subtitulo: "Rações, veterinária e campo",
+  endereco: "Avenida Junqueira, 1015 — Centro, Junqueirópolis/SP",
+  horario: "Segunda a sexta · 8h às 18h · Sábado · 8h às 12h",
+  telefoneFixo: "(18) 3841-1302",
+  telefoneFixoLink: "01838411302",
+  desde: "2005",
+  maps: "https://www.google.com/maps?q=Avenida+Junqueira,+1015,+Junqueir%C3%B3polis,+SP",
+  // Destino do orçamento NESTA DEMONSTRAÇÃO: número real do desenvolvedor,
+  // para provar que o fluxo chega de ponta a ponta. Ao fechar com a loja,
+  // troque pelo WhatsApp dela (só dígitos, com DDI+DDD) e ajuste o exibido.
+  whatsapp: "5518998133524",
+  whatsappExibido: "(18) 99813-3524",
 };

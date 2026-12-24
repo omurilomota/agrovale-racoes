@@ -21,6 +21,22 @@ type Pedido = {
   criadoEm: string;
 };
 
+/** Bordões do letreiro rolante — identidade de balcão de loja do interior. */
+const MARQUESIA = [
+  "Ração pesada",
+  "Campo atendido",
+  "Saúde veterinária",
+  "Pesou, pagou, levou",
+  "Junqueirópolis e região",
+];
+
+/** Setores numerados como corredores de armazém. `alvo` casa com a categoria do catálogo. */
+const SETORES = [
+  { numero: "01", rotulo: "Rações", alvo: "Rações", nota: "Cães, gatos, aves e rebanho" },
+  { numero: "02", rotulo: "Pet", alvo: "Pet", nota: "Mimo, cama e farmácia" },
+  { numero: "03", rotulo: "Campo", alvo: "Insumos", nota: "Do cocho à cerca" },
+] as const;
+
 function carregar<T>(chave: string, padrao: T): T {
   try {
     const bruto = localStorage.getItem(chave);
@@ -108,7 +124,7 @@ export default function App() {
       <header className="topo">
         <div className="container topo-inner">
           <a className="marca" href="#inicio" aria-label={`${LOJA.nome}, início`}>
-            <span className="marca-sigla" aria-hidden="true">AV</span>
+            <span className="marca-sigla" aria-hidden="true">AP</span>
             <span>
               <strong>{LOJA.nome}</strong>
               <small>{LOJA.subtitulo}</small>
@@ -125,32 +141,43 @@ export default function App() {
       <main id="inicio">
         <section className="hero">
           <div className="container hero-grid">
-            <div>
+            <div className="hero-texto">
               <p className="hero-local">{LOJA.endereco}</p>
-              <h1>Rações, pet e insumos.</h1>
+              <h1>Ração, pet e campo.</h1>
               <p className="hero-horario">{LOJA.horario}</p>
             </div>
-            <img className="hero-foto" src="/images/hero-agro.jpg" alt="Corredor de loja agropecuária com produtos em prateleiras — foto ilustrativa" />
+            <figure className="hero-figura">
+              <img className="hero-foto" src="/images/hero-agro.jpg" alt="Sacos de ração kraft empilhados ao lado de caixas de milho e grãos numa loja do interior — foto ilustrativa" />
+              <figcaption className="hero-legenda">Do balcão pro seu portão</figcaption>
+            </figure>
           </div>
         </section>
 
+        <div className="faixa" aria-hidden="true">
+          <div className="faixa-trilha">
+            {[...MARQUESIA, ...MARQUESIA].map((trecho, indice) => (
+              <span key={indice} className="faixa-item">{trecho}</span>
+            ))}
+          </div>
+        </div>
+
         <section className="setores" aria-label="Setores da loja">
           <div className="container setores-grid">
-            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Rações")}>
-              <strong>Rações</strong>
-            </button>
-            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Pet")}>
-              <strong>Pet</strong>
-            </button>
-            <button type="button" className="setor-card" onClick={() => irParaCatalogo("Insumos")}>
-              <strong>Campo</strong>
-            </button>
+            {SETORES.map((setor) => (
+              <button key={setor.alvo} type="button" className="setor-card" onClick={() => irParaCatalogo(setor.alvo)}>
+                <span className="setor-num" aria-hidden="true">{setor.numero}</span>
+                <strong>{setor.rotulo}</strong>
+                <span className="setor-nota">{setor.nota}</span>
+                <span className="setor-seta" aria-hidden="true">→</span>
+              </button>
+            ))}
           </div>
         </section>
 
         <div className="container" id="catalogo">
           <div className="catalogo-cabeca">
-            <h2>Catálogo</h2>
+            <h2>A prateleira</h2>
+            <p>Catálogo da demonstração — toque num produto para ver detalhes.</p>
           </div>
           <div className="busca-linha">
             <label className="sr-only" htmlFor="busca">Buscar produto</label>
@@ -184,9 +211,9 @@ export default function App() {
                 const qtd = qtdDe(prod.id);
                 return (
                   <article key={prod.id} className="produto-card">
-                      <button type="button" className="produto-foto-btn" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
-                        <img src={prod.imagem} alt={`Foto ilustrativa de ${prod.nome}`} loading="lazy" />
-                      </button>
+                    <button type="button" className="produto-foto-btn" onClick={() => setSelecionado(prod)} aria-label={`Ver detalhes de ${prod.nome}`}>
+                      <img src={prod.imagem} alt={`Foto ilustrativa de ${prod.nome}`} loading="lazy" />
+                    </button>
                     <div className="produto-corpo">
                       <div className="produto-topo">
                         <h2>
@@ -197,8 +224,9 @@ export default function App() {
                       </div>
                       <div className="produto-rodape">
                         <strong>{formatarBRL(prod.precoCentavos)}</strong>
+                        <span className="lider" aria-hidden="true"></span>
                         <small>por {prod.unidade}</small>
-                        <span className={`produto-estoque${prod.estoque === "Sob encomenda" ? " encomenda" : ""}`}>{prod.estoque}</span>
+                        <span className={`carimbo${prod.estoque !== "Em estoque" ? " atencao" : ""}`}>{prod.estoque}</span>
                       </div>
                       <div className="produto-acoes">
                         {qtd === 0 ? (
@@ -227,9 +255,15 @@ export default function App() {
               <strong>{LOJA.nome}</strong>
               <p>{LOJA.endereco}</p>
               <p>{LOJA.horario}</p>
+              <p>Desde {LOJA.desde} em Junqueirópolis.</p>
+              <p>
+                <a href={LOJA.maps} target="_blank" rel="noreferrer">Como chegar</a>
+              </p>
             </div>
             <div>
+              <p>Fixo: {LOJA.telefoneFixo}</p>
               <p>
+                WhatsApp:{" "}
                 <a href={`https://wa.me/${LOJA.whatsapp}`} target="_blank" rel="noreferrer">{LOJA.whatsappExibido}</a>
               </p>
               <button type="button" className="link-dono" onClick={() => setPainelAberto(true)}>
@@ -238,8 +272,10 @@ export default function App() {
             </div>
           </div>
           <p className="rodape-aviso">
-            Demonstração pública — loja, preços e telefone fictícios. Pedidos de orçamento ficam salvos só neste navegador.
-            Fotos ilustrativas de bancos públicos (Openverse/Wikimedia Commons) — a loja real usaria fotos dos seus produtos.
+            Demonstração feita para o Agro Piccinini (Junqueirópolis/SP) — nome, endereço e telefone fixo são dados públicos da loja.
+            Produtos, preços, estoque e horário são fictícios, só de referência para avaliação. O orçamento desta demonstração chega no
+            WhatsApp do desenvolvedor, provando o fluxo; com a loja, chega direto no número dela.
+            Pedidos ficam salvos só neste navegador. Fotos ilustrativas de bancos públicos (Openverse/Wikimedia Commons) — a loja usaria fotos dos seus produtos.
           </p>
           <p className="rodape-credito">
             <a href="https://wa.me/5518998133524" target="_blank" rel="noreferrer" aria-label="Falar com Murilo Mota no WhatsApp">
@@ -272,7 +308,7 @@ export default function App() {
               <button type="button" className="botao-fechar" onClick={() => setOrcamentoAberto(false)} aria-label="Fechar orçamento">×</button>
             </div>
             {linhas.length === 0 ? (
-              <p className="vazio">Sua lista está vazia. Adicione produtos do catálogo.</p>
+              <p className="vazio">Sua lista está vazia. Adicione produtos da prateleira.</p>
             ) : (
               <>
                 <ul className="orc-lista">
@@ -296,10 +332,15 @@ export default function App() {
                   })}
                 </ul>
                 <p className="orc-total">Total estimado: <strong>{formatarBRL(total)}</strong></p>
-                <p className="painel-nota">Valores de referência desta demonstração.</p>
+                <p className="painel-nota">
+                  Valores de referência. Nesta demonstração, o envio chega no WhatsApp do desenvolvedor — é a prova de que o orçamento chega.
+                </p>
                 <a className="botao-whats botao-cheio" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
                   Enviar pelo WhatsApp
                 </a>
+                <p className="painel-ligar">
+                  Prefere falar? <a href={`tel:${LOJA.telefoneFixoLink}`}>Ligue {LOJA.telefoneFixo}</a>
+                </p>
               </>
             )}
           </div>

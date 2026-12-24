@@ -29,7 +29,7 @@ export function formatarBRL(centavos: number): string {
 export type LinhaDetalhada = { nome: string; unidade: string; quantidade: number; precoCentavos: number };
 
 export function montarMensagemOrcamento(linhas: LinhaDetalhada[]): string {
-  const partes = ["Olá! Quero um orçamento na AgroVale:", ""];
+  const partes = ["Olá! Quero um orçamento no Agro Piccinini:", ""];
   let total = 0;
   for (const linha of linhas) {
     const subtotal = linha.precoCentavos * linha.quantidade;
