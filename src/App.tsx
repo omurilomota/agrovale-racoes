@@ -273,7 +273,8 @@ export default function App() {
           </div>
           <p className="rodape-aviso">
             Demonstração feita para o Agro Piccinini (Junqueirópolis/SP) — nome, endereço e telefone fixo são dados públicos da loja.
-            Produtos, preços, estoque, horário e o número de WhatsApp são fictícios, só de referência para avaliação.
+            Produtos, preços, estoque e horário são fictícios, só de referência para avaliação. O orçamento desta demonstração chega no
+            WhatsApp do desenvolvedor, provando o fluxo; com a loja, chega direto no número dela.
             Pedidos ficam salvos só neste navegador. Fotos ilustrativas de bancos públicos (Openverse/Wikimedia Commons) — a loja usaria fotos dos seus produtos.
           </p>
           <p className="rodape-credito">
@@ -331,10 +332,15 @@ export default function App() {
                   })}
                 </ul>
                 <p className="orc-total">Total estimado: <strong>{formatarBRL(total)}</strong></p>
-                <p className="painel-nota">Valores de referência desta demonstração.</p>
+                <p className="painel-nota">
+                  Valores de referência. Nesta demonstração, o envio chega no WhatsApp do desenvolvedor — é a prova de que o orçamento chega.
+                </p>
                 <a className="botao-whats botao-cheio" href={linkWhatsApp} target="_blank" rel="noreferrer" onClick={registrarPedido}>
                   Enviar pelo WhatsApp
                 </a>
+                <p className="painel-ligar">
+                  Prefere falar? <a href={`tel:${LOJA.telefoneFixoLink}`}>Ligue {LOJA.telefoneFixo}</a>
+                </p>
               </>
             )}
           </div>

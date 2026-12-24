@@ -18,9 +18,10 @@ export const CATEGORIAS = ["Rações", "Pet", "Insumos"] as const;
  * guias públicos (Alo Junqueirópolis, Guia Comercial de Junqueirópolis) e no
  * CNPJ 07.432.684/0001-40 (Jorge Ailton Piccinini & Cia Ltda — comércio
  * varejista de medicamentos veterinários, ativa desde 2005).
- * Produtos, preços, estoque, horário e o número de WhatsApp são fictícios de
- * referência, só para a loja avaliar o fluxo — ela confirma disponibilidade
- * e condições ao receber o orçamento.
+ * Produtos, preços, estoque e horário são fictícios de referência, só para a
+ * loja avaliar o fluxo — ela confirma disponibilidade e condições ao receber
+ * o orçamento. Nesta demonstração o orçamento chega no WhatsApp real do
+ * desenvolvedor; com a loja, passa a chegar no número dela.
  */
 export const PRODUTOS: Produto[] = [
   {
@@ -191,8 +192,12 @@ export const LOJA = {
   endereco: "Avenida Junqueira, 1015 — Centro, Junqueirópolis/SP",
   horario: "Segunda a sexta · 8h às 18h · Sábado · 8h às 12h",
   telefoneFixo: "(18) 3841-1302",
+  telefoneFixoLink: "01838411302",
   desde: "2005",
   maps: "https://www.google.com/maps?q=Avenida+Junqueira,+1015,+Junqueir%C3%B3polis,+SP",
-  whatsapp: "5518999990152",
-  whatsappExibido: "(18) 99999-0152",
+  // Destino do orçamento NESTA DEMONSTRAÇÃO: número real do desenvolvedor,
+  // para provar que o fluxo chega de ponta a ponta. Ao fechar com a loja,
+  // troque pelo WhatsApp dela (só dígitos, com DDI+DDD) e ajuste o exibido.
+  whatsapp: "5518998133524",
+  whatsappExibido: "(18) 99813-3524",
 };
