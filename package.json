@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Demonstração pública — AgroVale Rações: catálogo agro e orçamento em 2 toques pelo WhatsApp.",
+  "description": "Demonstração feita para o Agro Piccinini (Junqueirópolis/SP): catálogo agro e orçamento rápido pelo WhatsApp.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
